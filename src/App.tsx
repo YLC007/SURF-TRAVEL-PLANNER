@@ -1,17 +1,14 @@
 // App.tsx
-import { BrowserRouter as Router } from "react-router-dom";
-import AppRoutes from "./Pages/AppRoutes";
-import { UserProvider } from "./context/UserContext";
-import { ChatProvider } from "./context/ChatContext";
-import "./index.css"; // Tailwind CSS
+import { BrowserRouter as Router } from 'react-router-dom';
+import { UserProvider } from './context/UserContext';
+import AppRoutes from './pages/AppRoutes';
+import './App.css'; // Your global styles
 
 function App() {
   return (
     <Router>
       <UserProvider>
-        <ChatProvider>
-          <AppRoutes />
-        </ChatProvider>
+        <AppRoutes />
       </UserProvider>
     </Router>
   );

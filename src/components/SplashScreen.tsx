@@ -115,7 +115,7 @@ const SplashScreen = () => {
   const currentDestination = destinations[currentIndex];
 
   return (
-    <div style={{ position: 'relative', minHeight: '100vh', width: '100%', overflow: 'hidden' }}>
+    <div style={{ position: 'relative', minHeight: '100vh', width: '100%', overflow: 'hidden', margin: 0, padding: 0 }}>
       {/* Background Image with Transition */}
       <div style={{ position: 'absolute', inset: 0 }}>
         {destinations.map((destination, index) => (

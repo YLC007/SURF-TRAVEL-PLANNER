@@ -1,13 +1,47 @@
 // components/Dashboard.tsx
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Search, Calendar, MapPin, Sparkles, Clock, TrendingUp } from 'lucide-react';
+import { Search, Calendar, MapPin, Sparkles, Clock, TrendingUp, ChevronDown } from 'lucide-react';
+console.log(ChevronDown)
 
 const Dashboard = () => {
   const navigate = useNavigate();
   const [destination, setDestination] = useState('');
+  const [startDate, setStartDate] = useState('');
+  const [endDate, setEndDate] = useState('');
   const [duration, setDuration] = useState('');
   const [showError, setShowError] = useState(false);
+  const [showDestinationSuggestions, setShowDestinationSuggestions] = useState(false);
+  const [filteredSuggestions, setFilteredSuggestions] = useState<string[]>([]);
+
+  // All available destinations for autocomplete
+  const allDestinations = [
+    'Jakarta, Indonesia',
+    'Bali, Indonesia',
+    'East Java, Indonesia',
+    'Yogyakarta, Indonesia',
+    'Bandung, Indonesia',
+    'Surabaya, Indonesia',
+    'Tokyo, Japan',
+    'Osaka, Japan',
+    'Kyoto, Japan',
+    'Paris, France',
+    'London, UK',
+    'New York, USA',
+    'Los Angeles, USA',
+    'Dubai, UAE',
+    'Sydney, Australia',
+    'Singapore',
+    'Bangkok, Thailand',
+    'Kuala Lumpur, Malaysia',
+    'Seoul, South Korea',
+    'Beijing, China',
+    'Shanghai, China',
+    'Hong Kong',
+    'Barcelona, Spain',
+    'Rome, Italy',
+    'Amsterdam, Netherlands'
+  ];
 
   // Popular destinations for quick selection
   const popularDestinations = [
@@ -19,9 +53,41 @@ const Dashboard = () => {
     { name: 'Sydney, Australia', icon: '🦘' }
   ];
 
-  const durationOptions = [
-    '3 days', '5 days', '7 days', '10 days', '14 days', '21 days'
-  ];
+  // Handle destination input change
+  const handleDestinationChange = (value: string) => {
+    setDestination(value);
+    
+    if (value.length > 0) {
+      const filtered = allDestinations.filter(dest =>
+        dest.toLowerCase().includes(value.toLowerCase())
+      );
+      setFilteredSuggestions(filtered);
+      setShowDestinationSuggestions(true);
+    } else {
+      setShowDestinationSuggestions(false);
+    }
+  };
+
+  // Calculate duration when dates change
+  const calculateDuration = (start: string, end: string) => {
+    if (start && end) {
+      const startDate = new Date(start);
+      const endDate = new Date(end);
+      const diffTime = Math.abs(endDate.getTime() - startDate.getTime());
+      const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
+      setDuration(`${diffDays} days`);
+    }
+  };
+
+  const handleStartDateChange = (date: string) => {
+    setStartDate(date);
+    calculateDuration(date, endDate);
+  };
+
+  const handleEndDateChange = (date: string) => {
+    setEndDate(date);
+    calculateDuration(startDate, date);
+  };
 
   const handleSearch = () => {
     if (!destination || !duration) {
@@ -34,17 +100,28 @@ const Dashboard = () => {
     navigate('/search-results', { 
       state: { 
         destination, 
-        duration 
+        duration,
+        startDate,
+        endDate
       } 
     });
   };
 
   const handleQuickSelect = (dest: string) => {
     setDestination(dest);
+    setShowDestinationSuggestions(false);
   };
 
+  // Get today's date for min date attribute
+  const today = new Date().toISOString().split('T')[0];
+
   return (
-    <div style={{ minHeight: '100vh', background: 'linear-gradient(to bottom, #0F172A, #1E293B)' }}>
+    <div style={{ 
+      minHeight: '100vh', 
+      width: '100vw',
+      background: 'linear-gradient(to bottom, #0F172A, #1E293B)',
+      overflowX: 'hidden'
+    }}>
       {/* Header */}
       <div style={{
         padding: '2rem',
@@ -128,8 +205,8 @@ const Dashboard = () => {
             gap: '2rem',
             marginBottom: '2rem'
           }}>
-            {/* Destination Input */}
-            <div>
+            {/* Destination Input with Autocomplete */}
+            <div style={{ position: 'relative' }}>
               <label style={{
                 display: 'flex',
                 alignItems: 'center',
@@ -145,7 +222,12 @@ const Dashboard = () => {
               <input
                 type="text"
                 value={destination}
-                onChange={(e) => setDestination(e.target.value)}
+                onChange={(e) => handleDestinationChange(e.target.value)}
+                onFocus={() => {
+                  if (destination.length > 0) {
+                    setShowDestinationSuggestions(true);
+                  }
+                }}
                 placeholder="Where do you want to go?"
                 style={{
                   width: '100%',
@@ -158,18 +240,53 @@ const Dashboard = () => {
                   outline: 'none',
                   transition: 'all 0.3s'
                 }}
-                onFocus={(e) => {
-                  e.currentTarget.style.borderColor = 'rgba(59, 130, 246, 0.5)';
-                  e.currentTarget.style.background = 'rgba(255, 255, 255, 0.15)';
-                }}
-                onBlur={(e) => {
-                  e.currentTarget.style.borderColor = 'rgba(255, 255, 255, 0.2)';
-                  e.currentTarget.style.background = 'rgba(255, 255, 255, 0.1)';
-                }}
               />
+              
+              {/* Autocomplete Dropdown */}
+              {showDestinationSuggestions && filteredSuggestions.length > 0 && (
+                <div style={{
+                  position: 'absolute',
+                  top: '100%',
+                  left: 0,
+                  right: 0,
+                  background: '#1E293B',
+                  border: '1px solid rgba(255, 255, 255, 0.2)',
+                  borderRadius: '8px',
+                  marginTop: '0.5rem',
+                  maxHeight: '200px',
+                  overflowY: 'auto',
+                  zIndex: 10,
+                  boxShadow: '0 4px 20px rgba(0, 0, 0, 0.3)'
+                }}>
+                  {filteredSuggestions.map((suggestion, index) => (
+                    <div
+                      key={index}
+                      onClick={() => {
+                        setDestination(suggestion);
+                        setShowDestinationSuggestions(false);
+                      }}
+                      style={{
+                        padding: '0.75rem 1rem',
+                        color: 'white',
+                        cursor: 'pointer',
+                        transition: 'background 0.2s',
+                        borderBottom: index < filteredSuggestions.length - 1 ? '1px solid rgba(255, 255, 255, 0.1)' : 'none'
+                      }}
+                      onMouseEnter={(e) => {
+                        e.currentTarget.style.background = 'rgba(255, 255, 255, 0.1)';
+                      }}
+                      onMouseLeave={(e) => {
+                        e.currentTarget.style.background = 'transparent';
+                      }}
+                    >
+                      {suggestion}
+                    </div>
+                  ))}
+                </div>
+              )}
             </div>
 
-            {/* Duration Select */}
+            {/* Date Range Picker */}
             <div>
               <label style={{
                 display: 'flex',
@@ -181,30 +298,54 @@ const Dashboard = () => {
                 fontWeight: '500'
               }}>
                 <Calendar style={{ width: '16px', height: '16px' }} />
-                Trip Duration
+                Travel Dates
               </label>
-              <select
-                value={duration}
-                onChange={(e) => setDuration(e.target.value)}
-                style={{
-                  width: '100%',
-                  padding: '1rem',
-                  background: 'rgba(255, 255, 255, 0.1)',
-                  border: '1px solid rgba(255, 255, 255, 0.2)',
-                  borderRadius: '12px',
-                  color: 'white',
-                  fontSize: '1rem',
-                  outline: 'none',
-                  cursor: 'pointer'
-                }}
-              >
-                <option value="" style={{ background: '#1E293B' }}>Select duration</option>
-                {durationOptions.map(option => (
-                  <option key={option} value={option} style={{ background: '#1E293B' }}>
-                    {option}
-                  </option>
-                ))}
-              </select>
+              <div style={{ display: 'flex', gap: '0.5rem', alignItems: 'center' }}>
+                <input
+                  type="date"
+                  value={startDate}
+                  onChange={(e) => handleStartDateChange(e.target.value)}
+                  min={today}
+                  style={{
+                    flex: 1,
+                    padding: '1rem',
+                    background: 'rgba(255, 255, 255, 0.1)',
+                    border: '1px solid rgba(255, 255, 255, 0.2)',
+                    borderRadius: '12px',
+                    color: 'white',
+                    fontSize: '1rem',
+                    outline: 'none',
+                    cursor: 'pointer'
+                  }}
+                />
+                <span style={{ color: 'white' }}>to</span>
+                <input
+                  type="date"
+                  value={endDate}
+                  onChange={(e) => handleEndDateChange(e.target.value)}
+                  min={startDate || today}
+                  style={{
+                    flex: 1,
+                    padding: '1rem',
+                    background: 'rgba(255, 255, 255, 0.1)',
+                    border: '1px solid rgba(255, 255, 255, 0.2)',
+                    borderRadius: '12px',
+                    color: 'white',
+                    fontSize: '1rem',
+                    outline: 'none',
+                    cursor: 'pointer'
+                  }}
+                />
+              </div>
+              {duration && (
+                <p style={{
+                  color: '#10B981',
+                  fontSize: '0.875rem',
+                  marginTop: '0.5rem'
+                }}>
+                  Trip duration: {duration}
+                </p>
+              )}
             </div>
           </div>
 
@@ -219,7 +360,7 @@ const Dashboard = () => {
               color: '#FCA5A5',
               fontSize: '0.875rem'
             }}>
-              Please select both destination and duration
+              Please select both destination and travel dates
             </div>
           )}
 
