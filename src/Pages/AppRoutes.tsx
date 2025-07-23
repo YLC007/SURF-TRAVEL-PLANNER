@@ -1,17 +1,17 @@
 // pages/AppRoutes.tsx
-import { Routes, Route, Navigate } from 'react-router-dom';
-import { useUser } from '../context/useUser';
-import SplashScreen from '../components/SplashScreen';
-import AuthPage from '../components/AuthPage';
-import Dashboard from '../components/Dashboard';
-import ChatUI from '../components/ChatUI';
-import ItineraryUI from '../components/ItineraryUI';
-import SavedTrips from '../components/SavedTrips';
-import SettingsPage from '../components/SettingsPage';
-import SearchResults from '../components/SearchResults';
-import AboutUs from '../components/Aboutus';
-import Testimonials from '../components/Testimonials';
-import type { JSX } from 'react';
+import { Routes, Route, Navigate } from "react-router-dom";
+import { useUser } from "../context/useUser";
+import SplashScreen from "../components/SplashScreen";
+import AuthPage from "../components/AuthButtons";
+import Dashboard from "../components/Dashboard";
+import ChatUI from "../components/ChatUI";
+import ItineraryUI from "../components/ItineraryResult";
+import SavedTrips from "../components/SavedTrips";
+import SettingsPage from "../components/SettingsPage";
+import SearchResults from "../components/SearchResults";
+import AboutUs from "../components/Aboutus";
+import Testimonials from "../components/Testimonials";
+import type { JSX } from "react";
 
 const ProtectedRoute = ({ element }: { element: JSX.Element }) => {
   const { user } = useUser();
@@ -32,10 +32,7 @@ const AppRoutes = () => (
       path="/search-results"
       element={<ProtectedRoute element={<SearchResults />} />}
     />
-    <Route
-      path="/chat"
-      element={<ProtectedRoute element={<ChatUI />} />}
-    />
+    <Route path="/chat" element={<ProtectedRoute element={<ChatUI />} />} />
     <Route
       path="/itinerary"
       element={<ProtectedRoute element={<ItineraryUI />} />}
